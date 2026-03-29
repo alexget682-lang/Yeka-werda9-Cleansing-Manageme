@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የየካ ወረዳ 9 ፅዳት v10.1 - አበበ ረዳ</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root { --bg: #2d0a3d; --card: #4a148c; --pink: #ff1a8c; --purple: #bc6ff1; --white: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg); color: var(--white); margin: 0; padding: 0; text-align: center; }
+        .header { padding: 25px; background: linear-gradient(var(--pink), var(--bg)); border-radius: 0 0 40px 40px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .container { width: 92%; max-width: 480px; margin: 15px auto; }
+        .btn { width: 100%; padding: 16px; margin-bottom: 12px; border: none; border-radius: 15px; font-size: 16px; font-weight: bold; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s; }
+        .btn-pink { background: var(--pink); }
+        .btn-purple { background: var(--purple); }
+        .btn-outline { background: transparent; border: 2px solid var(--pink); color: var(--pink); }
+        .section { display: none; background: var(--card); padding: 25px; border-radius: 25px; text-align: left; animation: fadeIn 0.4s; box-sizing: border-box; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        input, select { width: 100%; padding: 14px; margin: 10px 0; border-radius: 12px; border: none; box-sizing: border-box; font-size: 15px; background: rgba(255,255,255,0.9); }
+        .photo-box { border: 2px dashed var(--pink); padding: 20px; border-radius: 15px; text-align: center; margin: 15px 0; cursor: pointer; background: rgba(255,255,255,0.05); }
+        .rank-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; color: white; }
+        .rank-table th, .rank-table td { padding: 12px; border-bottom: 1px solid #555; text-align: left; }
+        .rank-table th { background: var(--pink); color: white; }
+        footer { margin: 25px 0; font-size: 14px; font-weight: bold; color: var(--purple); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div style="width:70px; height:70px; background:#fff; border-radius:50%; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; color:#000; font-weight:bold; border:3px solid var(--purple); font-size:22px;">የካ</div>
+        <h2 style="margin:0;">የየካ ወረዳ 9 ፅዳት</h2>
+        <small>Smart Management v10.1 | አበበ ረዳ</small>
+    </div>
+
+    <div class="container" id="main-menu">
+        <button class="btn btn-pink" onclick="openNav('activity')"><i class="fas fa-trash-alt"></i> የንቅናቄ ሪፖርት</button>
+        <button class="btn btn-purple" onclick="openNav('awareness')"><i class="fas fa-bullhorn"></i> የግንዛቤ ሪፖርት</button>
+        <button class="btn btn-outline" onclick="secureAccess('admin')"><i class="fas fa-chart-line"></i> የአስተዳደር ገፅ</button>
+        <button class="btn btn-outline" onclick="secureAccess('creator')"><i class="fas fa-user-cog"></i> ክሬተር</button>
+    </div>
+
+    <div id="activity" class="section container">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="color:var(--pink);">የንቅናቄ ሪፖርት</h3>
+            <button onclick="goHome()" style="background:var(--pink); color:white; border:none; border-radius:15px; padding:5px 15px;">ተመለስ</button>
+        </div>
+        <label>የባለሙያ ስም</label>
+        <select id="staff-act" onchange="updateQetena(this, 'qetena-act')"></select>
+        <input type="text" id="qetena-act" placeholder="ቀጠና" readonly style="background:#ddd; color:#333; font-weight:bold;">
+        
+        <input type="number" id="qty-act" placeholder="የተሳታፊ ብዛት">
+        <input type="number" id="waste-act" placeholder="የተሰበሰበ ቆሻሻ (በኪ.ግ)">
+        <input type="text" id="block-act" placeholder="ብሎክ/ቀጠና">
+        
+        <div class="photo-box" onclick="capturePhoto()"><i class="fas fa-camera"></i> የንቅናቄ ፎቶ</div>
+        <button class="btn btn-pink" onclick="saveData('Activity')">ሪፖርት ላክ</button>
+    </div>
+
+    <div id="awareness" class="section container">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="color:var(--purple);">የግንዛቤ ሪፖርት</h3>
+            <button onclick="goHome()" style="background:var(--purple); color:white; border:none; border-radius:15px; padding:5px 15px;">ተመለስ</button>
+        </div>
+        <label>የባለሙያ ስም</label>
+        <select id="staff-aw" onchange="updateQetena(this, 'qetena-aw')"></select>
+        <input type="text" id="qetena-aw" placeholder="ቀጠና" readonly style="background:#ddd; color:#333; font-weight:bold;">
+        
+        <input type="number" id="people-aw" placeholder="ለስንት ሰው ግንዛቤ ተሰጠ?">
+        <input type="text" id="owner-aw" placeholder="ግንዛቤ ያገኘው ሰው ስም">
+        
+        <div style="background:rgba(255,255,255,0.1); padding:15px; border-radius:15px; margin:15px 0;">
+            <label style="display:flex; align-items:center; gap:10px;"><input type="checkbox" id="c-comp" style="width:20px; height:20px;"> ኮምፖስት ማዘጋጀት</label><br>
+            <label style="display:flex; align-items:center; gap:10px;"><input type="checkbox" id="c-reuse" style="width:20px; height:20px;"> መልሶ መጠቀም (Reuse)</label>
+        </div>
+        <button class="btn btn-purple" onclick="saveData('Awareness')">ሪፖርት ላክ</button>
+    </div>
+
+    <div id="admin" class="section container">
+        <h3 style="color:var(--pink);">የአስተዳደር መቆጣጠሪያ</h3>
+        <button class="btn btn-pink" onclick="downloadExcel()"><i class="fas fa-file-excel"></i> Excel Summary አውርድ</button>
+        
+        <h4>የባለሙያዎች ደረጃ (Ranking)</h4>
+        <div style="overflow-x:auto;">
+            <table class="rank-table">
+                <thead>
+                    <tr><th>ደረጃ</th><th>ስም</th><th>ሪፖርት</th><th>ቆሻሻ(ኪ.ግ)</th></tr>
+                </thead>
+                <tbody id="rank-body"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-outline" style="margin-top:20px;" onclick="goHome()">ተመለስ</button>
+    </div>
+
+    <div id="creator" class="section container">
+        <div style="background:#1a0524; padding:25px; border-radius:20px; border-left:6px solid var(--pink);">
+            <h4 style="margin-top:0; color:var(--pink);">አበልፃጊ (Developer)</h4>
+            <p><strong>ስም:</strong> አበበ ረዳ (Abebe Reda)</p>
+            <p><strong>ተቋም:</strong> የየካ ክ/ከተማ ወረዳ 9 ፅዳት አስተዳደር</p>
+            <hr style="border:0.5px solid #444;">
+            <h5>ፓስወርድ ቀይር</h5>
+            <input type="password" id="new-pass" placeholder="አዲስ ፓስወርድ">
+            <button class="btn btn-pink" onclick="changePass()">አድስ</button>
+        </div>
+        <button class="btn btn-outline" style="margin-top:20px;" onclick="goHome()">ተመለስ</button>
+    </div>
+
+    <footer>Developer: አበበ ረዳ | 2026</footer>
+
+    <script>
+        // ሰነዱ ላይ ያሉ 32 ባለሙያዎች 
+        const staffData = [
+            {n:"አስናቀች ደገፋ", q:"ሀና"}, {n:"ጸጋዬ ተስፋዬ", q:"ሀና"}, {n:"ሰናይት አርባ", q:"ሀና"},
+            {n:"ሰሚራ መሀመድ", q:"ኤልሞ"}, {n:"ታዬ ዘሪሁን", q:"ኤልሞ"}, {n:"ኑኑሽ ደመና", q:"ኤልሞ"},
+            {n:"ሙሉሰው ጌትነት", q:"ህብረት መሰላል"}, {n:"መክሊት ተረፊ", q:"ህብረት መሰላል"}, {n:"በረከት አቦ", q:"ህብረት መሰላል"},
+            {n:"መሳይ መንግስቱ", q:"ምስራቅ ጮራ"}, {n:"ሸዊት አባይ", q:"ምስራቅ ጮራ"}, {n:"አብዲ መርዕድ", q:"ምስራቅ ጮራ"},
+            {n:"ገዳ ኑርጊ", q:"ወንድም አማች"}, {n:"አመሃ እሸቱ", q:"ወንድም አማች"}, {n:"ውብአዲስ ግርማ", q:"ወንድም አማች"},
+            {n:"ብርሃኔ ተፈራ", q:"አድዋ"}, {n:"ዘይነበሰ ሰይድ", q:"አድዋ"}, {n:"ቃለዓብ መላክ", q:"አድዋ"}, {n:"ሙሉቀን ደጀኔ", q:"አድዋ"},
+            {n:"ወንድሙ ደሳለኝ", q:"መዝናኛ 4"}, {n:"ዮናስ ኃ/መስቀል", q:"መዝናኛ 4"}, {n:"ቅድስት ስንታየሁ", q:"መዝናኛ 4"}, {n:"ሀብታሙ ሸጋው", q:"መዝናኛ 4"},
+            {n:"ደጌ ደስታ", q:"መዝናኛ 3"}, {n:"አክሊሉ ፍሰሃዬ", q:"መዝናኛ 3"}, {n:"አዲስ ደመቀ", q:"መዝናኛ 3"},
+            {n:"ፌበን አሰማ", q:"ቦሌ ጀሊሳ"}, {n:"ትዕግስት ሀይሌ", q:"ቦሌ ጀሊሳ"}, {n:"ጆቴ ሙለታ", q:"ቦሌ ጀሊሳ"},
+            {n:"ሙሉነሽ ክንዴ", q:"ጥሩ እድር"}, {n:"አንኪዮን ሙላቱ", q:"ጥሩ እድር"}, {n:"ሙላት አለነ", q:"ጥሩ እድር"}
+        ];
+
+        window.onload = () => {
+            const selects = [document.getElementById('staff-act'), document.getElementById('staff-aw')];
+            selects.forEach(s => {
+                let def = document.createElement('option'); def.innerText="-- ስም ይምረጡ --"; s.appendChild(def);
+                staffData.forEach(st => {
+                    let opt = document.createElement('option'); opt.value = st.n; opt.innerText = st.n; s.appendChild(opt);
+                });
+            });
+        };
+
+        function updateQetena(sel, targetId) {
+            const found = staffData.find(s => s.n === sel.value);
+            document.getElementById(targetId).value = found ? found.q : "";
+        }
+
+        function secureAccess(page) {
+            let p = prompt("ፓስወርድ ያስገቡ:");
+            if(p === (localStorage.getItem('app_pass') || '1234')) openNav(page);
+            else if(p !== null) alert("የተሳሳተ ፓስወርድ!");
+        }
+
+        function openNav(id) {
+            document.getElementById('main-menu').style.display = 'none';
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+            if(id === 'admin') updateRanking();
+        }
+
+        function goHome() {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('main-menu').style.display = 'block';
+        }
+
+        function saveData(type) {
+            let db = JSON.parse(localStorage.getItem('yeka_v10_final') || '[]');
+            let name = type === 'Activity' ? document.getElementById('staff-act').value : document.getElementById('staff-aw').value;
+            
+            if(!name || name.includes("--")) return alert("እባክዎ መጀመሪያ ስምዎን ይምረጡ!");
+
+            let entry = {
+                ቀን: new Date().toLocaleString(),
+                ባለሙያ: name,
+                ቀጠና: type === 'Activity' ? document.getElementById('qetena-act').value : document.getElementById('qetena-aw').value,
+                ዓይነት: type,
+                ብሎክ: type === 'Activity' ? document.getElementById('block-act').value : "-",
+                ተሳታፊ_ብዛት: type === 'Activity' ? document.getElementById('qty-act').value : "-",
+                ቆሻሻ_ኪግ: (type === 'Activity' && document.getElementById('waste-act').value) ? document.getElementById('waste-act').value : 0,
+                ግንዛቤ_የተሰጠው_ሰው: type === 'Awareness' ? document.getElementById('owner-aw').value : "-",
+                ኮምፖስት: document.getElementById('c-comp')?.checked ? "አዎ" : "አይደለም",
+                Reuse: document.getElementById('c-reuse')?.checked ? "አዎ" : "አይደለም"
+            };
+            
+            db.push(entry);
+            localStorage.setItem('yeka_v10_final', JSON.stringify(db));
+            alert("ሪፖርት ስላደረጉ እናመሰግናለን!");
+            goHome();
+        }
+
+        function updateRanking() {
+            let db = JSON.parse(localStorage.getItem('yeka_v10_final') || '[]');
+            let stats = {};
+            staffData.forEach(s => stats[s.n] = { count: 0, waste: 0 });
+            db.forEach(r => {
+                if(stats[r.ባለሙያ]) {
+                    stats[r.ባለሙያ].count++;
+                    stats[r.ባለሙያ].waste += Number(r.ቆሻሻ_ኪግ) || 0;
+                }
+            });
+            let sorted = Object.entries(stats).sort((a,b) => b[1].count - a[1].count);
+            document.getElementById('rank-body').innerHTML = sorted.map((s, i) => 
+                `<tr><td>${i+1}</td><td>${s[0]}</td><td>${s[1].count}</td><td>${s[1].waste}</td></tr>`
+            ).join('');
+        }
+
+        function downloadExcel() {
+            let data = JSON.parse(localStorage.getItem('yeka_v10_final') || '[]');
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Reports");
+            XLSX.writeFile(wb, "Yeka_Werda9_Report.xlsx");
+        }
+
+        function capturePhoto() {
+            let i = document.createElement('input'); i.type='file'; i.accept='image/*'; i.capture='environment'; i.click();
+        }
+
+        function changePass() {
+            let p = document.getElementById('new-pass').value;
+            if(p.length >= 4) { localStorage.setItem('app_pass', p); alert("ፓስወርድ ተቀይሯል!"); }
+        }
+    </script>
+</body>
+</html>
